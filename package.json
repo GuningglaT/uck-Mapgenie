@@ -1,0 +1,87 @@
+{
+  "name": "game-map-tracker",
+  "version": "5.5.0",
+  "description": "Offline interactive game maps with collectible tracking, imported from HAR files.",
+  "author": "Ognjen Bajic",
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "start": "electron .",
+    "add-game": "electron scripts/add-game.js",
+    "build": "electron-builder --publish never",
+    "build:linux": "electron-builder --linux AppImage --publish never",
+    "build:win": "electron-builder --win --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "test": "node test/har.test.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "localforage": "^1.10.0",
+    "maplibre-gl": "^4.7.1"
+  },
+  "devDependencies": {
+    "electron": "45.2.2",
+    "electron-builder": "^26.18.0",
+    "buffer": "^6.0.3",
+    "path-browserify": "^1.0.1"
+  },
+  "build": {
+    "appId": "local.uck-mapgenie",
+    "productName": "uck Mapgenie",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "renderer/**",
+      "lib/**",
+      "package.json",
+      "build/icon.png"
+    ],
+    "artifactName": "uckMapgenie-${version}-${os}-${arch}.${ext}",
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "multiLanguageInstaller": false,
+      "installerLanguages": [
+        "en_US"
+      ],
+      "artifactName": "uckMapgenie-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "uckMapgenie-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.games"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+/* The phone layout: same look as the desktop app, arranged for a narrow screen. */
+@media (max-width: 900px) {
+  #library { flex-direction: column; }
+  .nav { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .nav-brand { width: 100%; margin: 0 0 6px; }
+  .nav-brand img { width: 38px; height: 38px; }
+  .nav-caption, .nav-foot, .nav .spacer { display: none; }
+  .nav-item { min-height: 36px; padding: 0 10px; gap: 6px; font-size: 13px; }
+  .crumbs { padding: 10px 16px; }
+  .page { padding: 20px 16px 48px; }
+  .hero-head { align-items: flex-start; }
+  .hero-head h1 { font-size: 27px; }
+  .stats { grid-template-columns: repeat(3, 1fr); padding: 14px 0; }
+  .stats > div { padding: 0 12px; font-size: 11px; }
+  .stats > div:last-child, .stats small { display: none; }
+  .stats b { display: block; font-size: 18px; }
+  .banner { flex-direction: column; align-items: flex-start; }
+  .tools { flex-wrap: wrap; }
+  .tools input { width: 100%; }
+  .grid { grid-template-columns: 1fr; }
+  .as-list .art { width: 110px; }
+  .row.wrap, .lib-add .row { flex-wrap: wrap; }
+  .data-row { grid-template-columns: 1fr; gap: 8px; }
+  .data-icon { display: none; }
+  [data-page="settings"] #settings-panel { display: none; }
+
+  #sidebar, #sidebar.skin-game { position: absolute; inset: 0 auto 0 0; width: min(88vw, 400px); margin: 0; border-radius: 0; z-index: 20; transform: translateX(-102%); transition: transform .2s; }
+  #sidebar.skin-game { background-color: #2a2520; }
+  #sidebar.drawer-open { transform: none; }
+  #map { width: 100%; }
+  #drawer-btn { display: block; }
+  .maplibregl-popup.mg-popup .maplibregl-popup-content { min-width: 0; width: min(82vw, 340px); max-height: 55vh; }
+  .maplibregl-ctrl-group.mg-looks button { padding: 0 10px; }
+}
+#drawer-btn { display: none; position: absolute; left: 10px; top: 10px; z-index: 30; background: var(--panel); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; padding: 10px 14px; font-weight: 700; }
+#mapscreen .drawer-open ~ #drawer-btn { left: auto; right: 10px; }

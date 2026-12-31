@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' gamemap:; img-src 'self' data: blob: gamemap: https:; connect-src 'self' gamemap: https:; worker-src 'self' blob:">
+  <title>uck Mapgenie</title>
+  <link rel="stylesheet" href="node_modules/maplibre-gl/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="library" class="screen">
+    <aside class="nav">
+      <div class="nav-brand" aria-label="uck Mapgenie"><span class="brand-f">F<img src="renderer/compass.svg" alt=""></span><span>uck Mapgenie<i>.</i></span></div>
+      <div class="nav-caption">Your exploration space</div>
+      <button type="button" class="nav-item" data-view="games"><span class="nav-label"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>Your games</span> <b id="nav-games">0</b></button>
+      <button type="button" class="nav-item" data-view="collections"><span class="nav-label"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 13l10 5 10-5M2 17.500l10 5 10-5"/></svg>Collections</span> <b id="nav-collections">0</b></button>
+      <span class="spacer"></span>
+      <button type="button" class="nav-item" data-view="settings" id="open-settings"><span class="nav-label"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</span></button>
+      <button type="button" class="nav-item" data-view="help"><span class="nav-label"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/></svg>Help &amp; guide</span></button>
+      <div class="nav-foot"><span>UCK MAPGENIE</span><span data-app-version="short"></span></div>
+    </aside>
+    <div class="main">
+      <div class="crumbs"><img src="renderer/logo.svg" alt="">Your space <span>›</span> <b id="crumb">Your games</b></div>
+      <div class="page">
+      <div data-page="games">
+        <div class="hero-head">
+          <div><div class="eyebrow">The next discovery is yours</div><h1>All your worlds. One place<i>.</i></h1><p>Your library of maps, ready for the next adventure.</p></div>
+          <button type="button" id="add-open" class="btn primary">+ Add game</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/></svg><b id="stat-games">0</b> games<small>Worlds to explore</small></div>
+          <div class="stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><b id="stat-places">0</b> locations<small>Every discovery counts</small></div>
+          <div class="stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2l3.500-7h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6ZM6 16h.01M10 16h.01"/></svg><b id="stat-size">0 MB</b><small>Maps and screenshots</small></div>
+          <div class="stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><b class="word">At your pace</b><small>No connection needed to explore</small></div>
+        </div>
+        <div class="banner"><span class="banner-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.500-3a2 2 0 0 1 1.800-1H22l-3 8.500a2 2 0 0 1-1.900 1.500H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v2"/></svg></span><div class="banner-text"><strong>A new world is one file away.</strong><small>Import a HAR file from MapGenie and grow your library.</small></div><button type="button" class="link" data-view="help">How to import →</button></div>
+      <section class="card lib-add hidden" id="add-card">
+        <div class="card-head">
+          <h2>Add games</h2> <button type="button" id="add-close" class="link">Close</button>
+          <span class="muted">HAR files are imported one after another</span>
+        </div>
+        <form id="add-form" autocomplete="off">
+          <div class="row">
+            <span id="add-file" class="muted" style="flex:1">Choose one or several HAR files. You can add more while others are downloading.</span>
+            <button type="button" id="add-submit" class="btn primary">Choose HAR files…</button>
+            <button type="button" id="stop-tiles-btn" class="btn hidden" title="Keep the tiles downloaded so far and skip the finer zoom levels">Stop tiles at this zoom</button>
+            <button type="button" id="cancel-btn" class="btn ghost hidden">Cancel current</button>
+          </div>
+          <div class="row wrap plan-options">
+            <label class="chk"><input type="checkbox" id="add-tiles" checked> Map tiles for offline use</label>
+            <select id="add-zoom" title="How much tile detail to download">
+              <option value="0">full detail</option>
+              <option value="1">one zoom level less (about ¼ the size)</option>
+              <option value="2">two levels less (about 1/16 the size)</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="add-media" checked> Location screenshots</label>
+          </div>
+          <ul id="queue" aria-live="polite"></ul>
+          <div class="row"><button type="button" id="queue-start" class="btn primary hidden">Start downloading</button><button type="button" id="queue-clear" class="link hidden">Clear finished</button></div>
+        </form>
+        <div id="add-progress" class="hidden">
+          <div class="progress-bar"><div id="add-fill"></div></div>
+          <ul id="add-log"></ul>
+        </div>
+      </section>
+
+        <div class="section-head">
+          <h2>Your games <em id="count-games">0</em></h2>
+        </div>
+        <div class="tools">
+          <label class="search-box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="game-search" placeholder="Search a game or a map…" autocomplete="off"></label>
+          <span class="spacer"></span>
+          <span class="sort-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></span><select id="game-sort" title="Order"><option value="">Original order</option><option value="name">Name</option><option value="progress">Progress</option></select>
+          <button type="button" id="view-mode" class="btn ghost"></button>
+        </div>
+        <div id="lib-empty" class="empty hidden"><h3>Add your first game</h3><p class="muted">Press “Add game” and choose a HAR file.</p></div>
+        <div id="game-list" class="grid"></div>
+      </div>
+
+      <div data-page="collections" class="hidden">
+        <div class="hero-head">
+          <div><div class="eyebrow">Sagas, genres or whatever you like</div><h1>Your collections<i>.</i></h1><p>Group your games under your own title and cover.</p></div>
+          <button type="button" id="new-collection" class="btn primary">+ New collection</button>
+        </div>
+        <form id="collection-form" class="card hidden" autocomplete="off">
+          <div class="editor">
+            <div><button type="button" id="cover-pick" class="cover-pick">Choose cover</button><button type="button" id="cover-remove" class="link">Remove cover</button></div>
+            <div><input type="text" id="collection-name" maxlength="80" placeholder="Collection title"><div id="collection-games" class="checks"></div></div>
+          </div>
+          <div class="row"><button type="submit" class="btn primary">Save collection</button><button type="button" id="collection-cancel" class="btn ghost">Cancel</button></div>
+        </form>
+        <div id="collection-list" class="grid"></div>
+      </div>
+
+      <div data-page="collection" class="hidden">
+        <button type="button" class="link" data-view="collections">← All collections</button>
+        <div class="hero-head">
+          <div><div class="eyebrow">Collection</div><h1 id="collection-title"></h1><p id="collection-sub"></p></div>
+          <div class="row"><button type="button" id="collection-edit" class="btn">Edit</button><button type="button" id="collection-delete" class="btn ghost">Delete</button></div>
+        </div>
+        <div id="collection-members" class="grid"></div>
+      </div>
+
+      <div data-page="settings" class="hidden">
+      <section class="card" id="settings-panel">
+        <div class="card-head"><h2>Settings</h2></div>
+        <div class="setting">
+          <div class="setting-label">Game data folder</div>
+          <div class="setting-help">Maps, tiles and screenshots. This is where the disk space goes.</div>
+          <div class="row wrap"><code id="games-dir" class="path"></code><button type="button" class="btn" data-choose="games">Change…</button><button type="button" class="btn ghost hidden" data-default="games">Use default</button></div>
+        </div>
+        <div class="setting">
+          <div class="setting-label">Progress backups folder</div>
+          <div class="setting-help">Point it at a synced folder to carry your progress to another computer.</div>
+          <div class="row wrap"><code id="backups-dir" class="path"></code><button type="button" class="btn" data-choose="backups">Change…</button><button type="button" class="btn ghost hidden" data-default="backups">Use default</button></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="settings-move" checked> Move the existing contents when a folder changes</label>
+        <div id="settings-status" class="muted small"></div>
+      </section>
+
+      <section class="card data-card">
+        <div class="card-head"><h2>Your progress</h2><span class="muted">Collected markers, notes and your own markers</span></div>
+        <div class="data-row">
+          <span class="data-icon" aria-hidden="true">↑</span>
+          <div><div class="setting-label">Export all progress</div><div class="setting-help">Save every game's progress to a single file, to keep it safe or move it to another computer.</div></div>
+          <button type="button" id="export-all" class="btn">Export…</button>
+        </div>
+        <div class="data-row">
+          <span class="data-icon" aria-hidden="true">↓</span>
+          <div><div class="setting-label">Import progress</div><div class="setting-help">Bring back a progress file. It is added to what you already have, for the maps you have installed.</div></div>
+          <button type="button" id="import-all" class="btn">Import…</button>
+        </div>
+      </section>
+
+      <section class="card data-card" id="full-card">
+        <div class="card-head"><h2>Full backup</h2><span class="muted">Downloaded maps, screenshots, collections and progress</span></div>
+        <div class="data-row">
+          <span class="data-icon" aria-hidden="true">⇪</span>
+          <div><div class="setting-label">Export everything</div><div class="setting-help">One file with all you downloaded, to reinstall the app or move to another computer without downloading again. It can be several GB. A single game can be exported from its ··· menu.</div></div>
+          <button type="button" id="export-full" class="btn primary">Export everything…</button>
+        </div>
+        <div class="data-row">
+          <span class="data-icon" aria-hidden="true">⇩</span>
+          <div><div class="setting-label">Restore a backup</div><div class="setting-help">Brings back games, collections and progress. A game you already have is replaced by the one in the file.</div></div>
+          <button type="button" id="import-full" class="btn">Restore…</button>
+        </div>
+        <div id="backup-status" class="muted small" aria-live="polite"></div>
+      </section>
+
+      <section class="card data-card danger-zone">
+        <div class="card-head"><h2>Danger zone</h2><span class="muted">This cannot be undone</span></div>
+        <div class="data-row">
+          <span class="data-icon" aria-hidden="true">✕</span>
+          <div><div class="setting-label">Wipe all data</div><div class="setting-help">Deletes every game, download, collection, note and backup. Export your progress first if you may want it.</div></div>
+          <button type="button" id="wipe-all" class="btn danger">Wipe all data</button>
+        </div>
+      </section>
+
+      </div>
+
+      <div data-page="help" class="hidden">
+        <div class="card">
+          <h2>How to import a map</h2>
+          <ol class="guide">
+            <li>In Firefox or Chrome, open the MapGenie map <strong>without logging in</strong>, press <strong>F12</strong> and select <strong>Network</strong>.</li>
+            <li>Reload with <strong>Ctrl+Shift+R</strong>, wait until the markers show, right-click the list and choose <strong>Save All As HAR</strong>.</li>
+            <li>Press <strong>Add game</strong> and choose the file — or several at once. Each map needs its own HAR.</li>
+            <li>Delete the HAR files afterwards: they can contain cookies.</li>
+          </ol>
+          <h2>Adding several maps at once</h2>
+          <ul class="guide">
+            <li>In <strong>Choose HAR files…</strong> you can select several <strong>.har</strong> files together. They are placed in a queue and imported one after another.</li>
+            <li>You can add more files while others are downloading: they join the end of the queue.</li>
+          </ul>
+          <h2>Moving around</h2>
+          <ul class="guide">
+            <li>The <strong>side buttons of your mouse</strong> go back and forward, just like in a web browser — between your library, collections and maps.</li>
+            <li>From the keyboard, <strong>Alt + ←</strong> and <strong>Alt + →</strong> do the same.</li>
+            <li>Click a game's cover to open its map.</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Map view ===== -->
+  <section id="mapscreen" class="screen hidden">
+    <aside id="sidebar">
+      <button type="button" id="skip-to-map" class="skip-link">Skip to the map</button>
+      <header class="sidebar-header">
+        <div class="row between">
+          <button type="button" id="back-library" class="link back"><span class="ico ico-back" aria-hidden="true"></span>Library</button>
+          <button type="button" id="skin-toggle" class="link hidden" title="Switch between the game's own sidebar and the classic one"></button>
+          <select id="map-select" class="hidden" title="Switch map"></select>
+        </div>
+        <img id="skin-logo" class="hidden" alt="">
+        <h1 id="game-title"></h1>
+        <div id="map-title" class="muted small"></div>
+      </header>
+
+      <section class="progress">
+        <div class="progress-row">
+          <span id="progress-text" aria-live="polite" aria-atomic="true">0 / 0 found</span>
+          <span id="progress-pct" class="muted">0%</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <div id="progress-note" class="muted small hidden"></div>
+      </section>
+
+      <section class="controls">
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search locations" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="hide-collected"><span>Hide collected</span></label>
+          <label class="chip"><input type="checkbox" id="cluster-markers"><span>Cluster</span></label>
+          <label class="chip" id="region-outlines-label"><input type="checkbox" id="region-outlines" checked><span>Regions</span></label>
+          <label class="chip" id="show-titles-label" title="Show location names next to the pins when zoomed in"><input type="checkbox" id="show-titles" checked><span>Titles</span></label>
+        </div>
+        <div class="row">
+          <select id="region-filter" title="Show one region only"><option value="">All regions</option></select>
+          <span class="spacer"></span>
+          <button type="button" id="next-uncollected" class="btn small-btn" title="Jump to the nearest uncollected marker (N)">Next uncollected <kbd aria-hidden="true">N</kbd></button>
+        </div>
+        <div class="row between small muted list-tools">
+          <span id="visible-count" aria-live="polite"></span>
+          <span><button type="button" id="whats-left" class="link" title="Everything still to collect, by region">What's left</button> · <button type="button" id="show-all" class="link">Show all</button> · <button type="button" id="hide-all" class="link">Hide all</button></span>
+        </div>
+      </section>
+
+      <div id="whats-left-panel" class="hidden"></div>
+      <div id="search-results" class="hidden"></div>
+      <nav id="categories" aria-label="Category filters"></nav>
+
+      <footer class="sidebar-footer">
+        <button type="button" id="export-progress" class="btn ghost">Export progress</button>
+        <button type="button" id="import-progress" class="btn ghost">Import</button>
+        <span class="spacer"></span>
+        <button type="button" id="reset-progress" class="link danger">Reset</button>
+        <div class="footer-meta">
+          <span id="tile-status" class="muted small"></span>
+          <span id="map-app-version" class="version" data-app-version="short" title="uck Mapgenie version"></span>
+        </div>
+      </footer>
+    </aside>
+    <main id="map" role="application" aria-label="Map"></main>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <script src="node_modules/maplibre-gl/dist/maplibre-gl-csp.js"></script>
+  <script src="renderer/gl-setup.js"></script>
+  <script src="node_modules/localforage/dist/localforage.min.js"></script>
+  <script src="renderer/mapview.js"></script>
+  <script src="renderer/library.js"></script>
+  <script src="renderer/app.js"></script>
+</body>
+</html>
